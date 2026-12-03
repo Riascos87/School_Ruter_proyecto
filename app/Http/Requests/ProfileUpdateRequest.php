@@ -19,7 +19,12 @@ class ProfileUpdateRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
-            'address' => ['required', 'string', 'max:250'],
+            'address' => [
+                Rule::requiredIf(fn () => $this->user()->role === 'guardian'),
+                'nullable',
+                'string',
+                'max:250',
+            ],
             'phone' => ['required', 'digits:10'],
             'email' => [
                 'required',
@@ -28,6 +33,26 @@ class ProfileUpdateRequest extends FormRequest
                 'email',
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
+            ],
+            'driver_license_document' => [
+                Rule::prohibitedIf(fn () => $this->user()->role !== 'driver'),
+                'nullable',
+                'file',
+                'mimes:pdf,jpg,jpeg,png',
+                'max:5120',
+            ],
+            'school_transport_permit_document' => [
+                Rule::prohibitedIf(fn () => $this->user()->role !== 'driver'),
+                'nullable',
+                'file',
+                'mimes:pdf,jpg,jpeg,png',
+                'max:5120',
+            ],
+            'vehicle_capacity' => [
+                Rule::requiredIf(fn () => $this->user()->role === 'driver'),
+                'nullable',
+                'integer',
+                'between:2,80',
             ],
         ];
     }

@@ -15,9 +15,19 @@ class SchoolRoute extends Model
         'institution',
         'destination',
         'itinerary',
+        'departure_time',
+        'arrival_time',
         'driver_id',
         'monitor_id',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'departure_time' => 'datetime:H:i',
+            'arrival_time' => 'datetime:H:i',
+        ];
+    }
 
     public function driver(): BelongsTo
     {

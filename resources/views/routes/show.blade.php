@@ -39,6 +39,10 @@
                         <dt class="text-sm font-medium text-gray-500">Destino</dt>
                         <dd class="mt-1 text-gray-900">{{ $schoolRoute->destination }}</dd>
                     </div>
+                    <div>
+                        <dt class="text-sm font-medium text-gray-500">Horario establecido</dt>
+                        <dd class="mt-1 text-gray-900">{{ $schoolRoute->departure_time?->format('H:i') }} – {{ $schoolRoute->arrival_time?->format('H:i') }}</dd>
+                    </div>
 
                     <div>
                         <dt class="text-sm font-medium text-gray-500">Conductor</dt>
@@ -66,7 +70,7 @@
                 </dl>
 
                 <div class="mt-8">
-                    <h3 class="font-semibold text-gray-800">Estudiantes asignados</h3>
+                    <h3 class="font-semibold text-gray-800">Estudiantes asignados ({{ $schoolRoute->students->count() }})</h3>
 
                     @if ($schoolRoute->students->isEmpty())
                         <p class="mt-2 text-sm text-gray-600">

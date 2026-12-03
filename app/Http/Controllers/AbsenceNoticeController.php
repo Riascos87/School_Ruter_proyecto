@@ -19,7 +19,6 @@ class AbsenceNoticeController extends Controller
 
         return view('absences.guardian', [
             'students' => $students,
-            'notices' => AbsenceNotice::with(['student', 'schoolRoute'])->where('guardian_id', $guardian->id)->latest('absence_date')->get(),
         ]);
     }
 
@@ -45,7 +44,7 @@ class AbsenceNoticeController extends Controller
             ['guardian_id' => $guardian->id, 'reason' => $data['reason'], 'status' => 'pending', 'resolved_by' => null]
         );
 
-        return back()->with('success', 'Aviso de ausencia enviado al monitor.');
+        return back()->with('success', 'Aviso registrado. El monitor asignado y la administración pueden consultarlo.');
     }
 
     public function monitorIndex(Request $request): View

@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Attendance;
 use App\Models\RouteAssignment;
 use App\Models\SchoolRoute;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -24,10 +24,17 @@ class AttendanceController extends Controller
 
         $routes = $routeQuery->get();
         $routeIds = $routes->pluck('id');
+        $selectedRoute = $routes->firstWhere('id', (int) $request->query('route_id'));
+        $attendanceDate = $request->query('attendance_date', now()->toDateString());
+        $students = $selectedRoute ? $selectedRoute->students()->orderBy('name')->get() : collect();
+        $records = $selectedRoute ? Attendance::query()->where('school_route_id', $selectedRoute->id)->whereDate('attendance_date', $attendanceDate)->get()->keyBy('student_id') : collect();
 
         return view('attendance.index', [
             'routes' => $routes,
-            'students' => User::with('assignments')->where('role', 'student')->whereHas('assignments', fn ($query) => $query->whereIn('school_route_id', $routeIds))->orderBy('name')->get(),
+            'selectedRoute' => $selectedRoute,
+            'attendanceDate' => $attendanceDate,
+            'students' => $students,
+            'records' => $records,
             'attendances' => Attendance::with(['schoolRoute', 'student', 'recorder'])->whereIn('school_route_id', $routeIds)->latest('attendance_date')->paginate(20),
         ]);
     }
@@ -36,29 +43,49 @@ class AttendanceController extends Controller
     {
         $data = $request->validate([
             'school_route_id' => ['required', 'exists:school_routes,id'],
-            'student_id' => ['required', 'exists:users,id'],
             'attendance_date' => ['required', 'date'],
-            'status' => ['required', 'in:present,absent,justified'],
-            'notes' => ['nullable', 'string', 'max:1000'],
+            'attendances' => ['required', 'array', 'min:1'],
+            'attendances.*.student_id' => ['required', 'integer', 'exists:users,id'],
+            'attendances.*.status' => ['required', 'in:present,absent,justified'],
         ]);
 
         $user = $request->user();
-        $route = SchoolRoute::findOrFail($data['school_route_id']);
 
-        if ($user->role === 'monitor' && (int) $route->monitor_id !== (int) $user->id) {
-            abort(403);
-        }
+        DB::transaction(function () use ($data, $user): void {
+            $route = SchoolRoute::query()->lockForUpdate()->findOrFail($data['school_route_id']);
 
-        $assigned = RouteAssignment::where('school_route_id', $route->id)->where('student_id', $data['student_id'])->exists();
-        if (! $assigned) {
-            throw ValidationException::withMessages(['student_id' => 'El estudiante no está asignado a esta ruta.']);
-        }
+            if ($user->role === 'monitor' && (int) $route->monitor_id !== (int) $user->id) {
+                abort(403);
+            }
 
-        Attendance::updateOrCreate(
-            ['school_route_id' => $route->id, 'student_id' => $data['student_id'], 'attendance_date' => $data['attendance_date']],
-            ['status' => $data['status'], 'notes' => $data['notes'] ?? null, 'recorded_by' => $user->id]
-        );
+            $assignedIds = RouteAssignment::query()
+                ->where('school_route_id', $route->id)
+                ->pluck('student_id')
+                ->map(fn ($id) => (int) $id)
+                ->sort()
+                ->values()
+                ->all();
+            $submittedIds = collect($data['attendances'])
+                ->pluck('student_id')
+                ->map(fn ($id) => (int) $id)
+                ->sort()
+                ->values()
+                ->all();
 
-        return back()->with('success', 'Asistencia guardada correctamente.');
+            if ($assignedIds !== $submittedIds) {
+                throw ValidationException::withMessages([
+                    'attendances' => 'Debes marcar la asistencia de todos los estudiantes asignados a esta ruta.',
+                ]);
+            }
+
+            foreach ($data['attendances'] as $attendance) {
+                Attendance::updateOrCreate(
+                    ['school_route_id' => $route->id, 'student_id' => $attendance['student_id'], 'attendance_date' => $data['attendance_date']],
+                    ['status' => $attendance['status'], 'notes' => null, 'recorded_by' => $user->id]
+                );
+            }
+        });
+
+        return redirect()->route('attendance.index', ['route_id' => $data['school_route_id'], 'attendance_date' => $data['attendance_date']])->with('success', 'Lista de asistencia guardada correctamente.');
     }
 }

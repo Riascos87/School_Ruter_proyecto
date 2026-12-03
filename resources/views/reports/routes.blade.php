@@ -21,6 +21,11 @@
     <p class="subtitle">
         Generado el {{ $generatedAt->format('d/m/Y H:i') }}
         · Total de rutas: {{ $routes->count() }}
+        @if (collect($filters)->filter()->isNotEmpty())
+            · Filtros:
+            @if (! empty($filters['search'])) búsqueda "{{ $filters['search'] }}" @endif
+            @if (! empty($filters['direction'])) dirección {{ $filters['direction'] === 'outbound' ? 'ida' : 'regreso' }} @endif
+        @endif
     </p>
 
     <table>
@@ -29,7 +34,7 @@
                 <th>ID</th>
                 <th>Ruta</th>
                 <th>Dirección</th>
-                <th>Institución</th>
+                <th>Institución / horario</th>
                 <th>Conductor</th>
                 <th>Monitor</th>
                 <th>Estudiantes</th>
@@ -45,7 +50,7 @@
                             ? 'Ida a la institución'
                             : 'Regreso a casa' }}
                     </td>
-                    <td>{{ $schoolRoute->institution }}</td>
+                    <td>{{ $schoolRoute->institution }}<br><small>{{ $schoolRoute->departure_time?->format('H:i') }} – {{ $schoolRoute->arrival_time?->format('H:i') }}</small></td>
                     <td>
                         {{ $schoolRoute->driver?->name }}
                         {{ $schoolRoute->driver?->last_name }}
@@ -55,7 +60,7 @@
                             ? $schoolRoute->monitor->name . ' ' . $schoolRoute->monitor->last_name
                             : 'Sin asignar' }}
                     </td>
-                    <td>{{ $schoolRoute->students_count }}</td>
+                    <td>{{ $schoolRoute->students_count }} / {{ max(0, (int) ($schoolRoute->driver?->vehicle_capacity ?? 0) - 1 - ($schoolRoute->monitor_id ? 1 : 0)) }}</td>
                 </tr>
             @empty
                 <tr>
@@ -66,7 +71,7 @@
     </table>
 
     <p class="footer">
-        Reporte administrativo de operación de transporte escolar.
+        Reporte administrativo de operación de transporte escolar. Desarrolladores: Camilo Riascos Leones y Emily Delaia Tabares Ortiz · SENA – Centro de Servicios Financieros.
     </p>
 </body>
 </html>

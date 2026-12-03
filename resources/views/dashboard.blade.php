@@ -1,10 +1,10 @@
 <x-app-layout>
-    <x-slot name="header"><h2 class="text-xl font-extrabold">Panel de {{ ucfirst(auth()->user()->role) }}</h2></x-slot>
+    <x-slot name="header"><h2 class="text-xl font-extrabold">Panel de {{ __('roles.'.auth()->user()->role) }}</h2></x-slot>
     <div class="py-8"><div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <section class="sr-dashboard-banner"><p class="text-lg font-bold">Hola, {{ auth()->user()->name }}.</p><p>Estas son las acciones disponibles para tu perfil dentro de School Route Tracker.</p></section>
         <div class="mt-6 grid gap-4 md:grid-cols-3">
         @if(auth()->user()->role === 'administrator')
-            <a class="sr-action-card" href="{{ route('routes.index') }}"><span>🚌</span><h3>Rutas</h3><p>Crear y administrar recorridos.</p></a><a class="sr-action-card" href="{{ route('assignments.index') }}"><span>↔</span><h3>Asignaciones</h3><p>Relacionar estudiantes y rutas.</p></a><a class="sr-action-card" href="{{ route('reports.routes.pdf') }}"><span>▣</span><h3>Reporte PDF</h3><p>Descargar el informe de rutas.</p></a>
+            <a class="sr-action-card" href="{{ route('routes.index') }}"><span>🚌</span><h3>Rutas</h3><p>Crear y administrar recorridos.</p></a><a class="sr-action-card" href="{{ route('assignments.index') }}"><span>↔</span><h3>Asignaciones</h3><p>Relacionar estudiantes y rutas.</p></a><a class="sr-action-card" href="{{ route('reports.routes.pdf') }}"><span>▣</span><h3>Reporte PDF</h3><p>Descargar el informe de rutas.</p></a><a class="sr-action-card" href="{{ route('absences.monitor') }}"><span>!</span><h3>Avisos de ausencia</h3><p>Consulta los avisos enviados por los acudientes.</p></a>
         @elseif(auth()->user()->role === 'guardian')
             <a class="sr-action-card" href="{{ route('students.index') }}"><span>◎</span><h3>Mis estudiantes</h3><p>Registra y consulta a tus estudiantes.</p></a><a class="sr-action-card" href="{{ route('absences.index') }}"><span>!</span><h3>Ausencias</h3><p>Informa una ausencia con anticipación.</p></a><a class="sr-action-card" href="{{ route('requests.index') }}"><span>✉</span><h3>Solicitudes</h3><p>Envía y consulta solicitudes.</p></a>
         @elseif(auth()->user()->role === 'monitor')

@@ -7,6 +7,7 @@ use App\Models\SchoolRoute;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -28,22 +29,39 @@ class RouteAssignmentController extends Controller
             'student_id' => ['required', 'exists:users,id'],
         ]);
 
-        $student = User::whereKey($data['student_id'])->where('role', 'student')->where('status', 'active')->first();
-        $route = SchoolRoute::findOrFail($data['school_route_id']);
+        DB::transaction(function () use ($data): void {
+            $route = SchoolRoute::query()->lockForUpdate()->with('driver')->findOrFail($data['school_route_id']);
+            $student = User::query()->lockForUpdate()
+                ->whereKey($data['student_id'])
+                ->where('role', 'student')
+                ->where('status', 'active')
+                ->first();
 
-        if (! $student) {
-            throw ValidationException::withMessages(['student_id' => 'Selecciona un estudiante activo.']);
-        }
+            if (! $student) {
+                throw ValidationException::withMessages(['student_id' => 'Selecciona un estudiante activo.']);
+            }
 
-        $sameDirection = RouteAssignment::where('student_id', $student->id)
-            ->whereHas('schoolRoute', fn ($query) => $query->where('direction', $route->direction))
-            ->exists();
+            $sameDirection = RouteAssignment::query()
+                ->where('student_id', $student->id)
+                ->whereHas('schoolRoute', fn ($query) => $query->where('direction', $route->direction))
+                ->exists();
 
-        if ($sameDirection) {
-            throw ValidationException::withMessages(['student_id' => 'El estudiante ya tiene una ruta en esa dirección.']);
-        }
+            if ($sameDirection) {
+                throw ValidationException::withMessages(['student_id' => 'El estudiante ya tiene una ruta en esa dirección.']);
+            }
 
-        RouteAssignment::firstOrCreate($data);
+            $capacity = (int) ($route->driver?->vehicle_capacity ?? 0);
+            $reservedSeats = 1 + ($route->monitor_id ? 1 : 0);
+            $studentLimit = max(0, $capacity - $reservedSeats);
+            if ($capacity < $reservedSeats + 1) {
+                throw ValidationException::withMessages(['school_route_id' => 'El conductor debe registrar capacidad suficiente para el conductor, monitor y al menos un estudiante.']);
+            }
+            if ($route->assignments()->count() >= $studentLimit) {
+                throw ValidationException::withMessages(['school_route_id' => "La ruta alcanzó su cupo de {$studentLimit} estudiantes."]);
+            }
+
+            RouteAssignment::firstOrCreate($data);
+        });
 
         return back()->with('success', 'Estudiante asignado a la ruta correctamente.');
     }

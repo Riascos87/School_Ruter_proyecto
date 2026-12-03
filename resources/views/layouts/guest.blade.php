@@ -15,6 +15,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="antialiased">
+        @include('components.loading-overlay')
         <main class="sr-guest">
             <div class="sr-auth-shell">
                 <aside class="sr-auth-intro">
@@ -31,5 +32,6 @@
                 </section>
             </div>
         </main>
+        @include('layouts.footer')
     </body>
 </html>

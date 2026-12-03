@@ -18,10 +18,7 @@
         <div class="mt-4">
             <x-input-label for="password" value="Contraseña" />
 
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
+            <div class="relative"><x-text-input id="password" class="block mt-1 w-full pr-14" type="password" name="password" required autocomplete="current-password" /><button class="sr-password-toggle" type="button" data-password-toggle="password">Ver</button></div>
 
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>

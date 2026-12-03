@@ -15,6 +15,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="antialiased">
+        @include('components.loading-overlay')
         <div class="sr-app">
             @include('layouts.navigation')
 
@@ -29,8 +30,12 @@
 
             <!-- Page Content -->
             <main>
+                @unless(request()->routeIs('dashboard'))
+                    <div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8"><a href="{{ route('dashboard') }}" data-back-link class="sr-back">← Volver</a></div>
+                @endunless
                 {{ $slot }}
             </main>
+            @include('layouts.footer')
         </div>
     </body>
 </html>

@@ -10,6 +10,5 @@
             <label class="md:col-span-2">Justificación<textarea name="reason" rows="3" class="mt-1 block w-full rounded border-gray-300" required></textarea></label><x-primary-button>Enviar aviso</x-primary-button>
         </form></div>
         <script>document.addEventListener('DOMContentLoaded',()=>{const student=document.querySelector('#absence_student'),route=document.querySelector('#absence_route');const sync=()=>{[...route.options].forEach(o=>{if(!o.value)return;o.hidden=student.value&&o.dataset.student!==student.value;});if(route.selectedOptions[0]?.hidden)route.value='';};student.addEventListener('change',sync);sync();});</script>
-        <div class="bg-white p-6 shadow sm:rounded-lg"><h3 class="font-semibold">Mis avisos</h3><ul class="mt-3 space-y-2">@forelse($notices as $notice)<li>{{ $notice->absence_date->format('d/m/Y') }} · {{ $notice->student->name }} · {{ $notice->schoolRoute->name }} · <strong>{{ $notice->status }}</strong></li>@empty<li class="text-gray-600">No hay avisos.</li>@endforelse</ul></div>
     </div></div>
 </x-app-layout>

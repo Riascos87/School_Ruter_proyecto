@@ -89,6 +89,16 @@
         <textarea id="itinerary" name="itinerary" rows="5" required maxlength="2000"
             class="block mt-1 w-full rounded-md border-gray-300">{{ old('itinerary', $schoolRoute->itinerary ?? '') }}</textarea>
     </div>
+
+    <div>
+        <x-input-label for="departure_time" value="Hora de salida" />
+        <x-text-input id="departure_time" class="block mt-1 w-full" type="time" name="departure_time" :value="old('departure_time', isset($schoolRoute?->departure_time) ? $schoolRoute->departure_time->format('H:i') : '')" required />
+    </div>
+
+    <div>
+        <x-input-label for="arrival_time" value="Hora estimada de llegada" />
+        <x-text-input id="arrival_time" class="block mt-1 w-full" type="time" name="arrival_time" :value="old('arrival_time', isset($schoolRoute?->arrival_time) ? $schoolRoute->arrival_time->format('H:i') : '')" required />
+    </div>
 </div>
 
 <div class="mt-6 flex gap-3">

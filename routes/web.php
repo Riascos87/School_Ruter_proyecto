@@ -60,8 +60,13 @@ Route::middleware(['auth', 'role:student'])->group(function () {
 });
 
 Route::middleware(['auth', 'role:administrator'])->group(function () {
+    Route::get('/community/report/pdf', [CommunityController::class, 'downloadReport'])->name('community.report.pdf');
+    Route::get('/community/{user}/documents/{document}', [CommunityController::class, 'showDriverDocument'])
+        ->whereIn('document', ['license', 'permit'])
+        ->name('community.documents.show');
     Route::get('/community', [CommunityController::class, 'index'])->name('community.index');
     Route::patch('/community/{user}/status', [CommunityController::class, 'updateStatus'])->name('community.status');
+    Route::delete('/community/{user}', [CommunityController::class, 'destroy'])->name('community.destroy');
     Route::get('/assignments', [RouteAssignmentController::class, 'index'])->name('assignments.index');
     Route::post('/assignments', [RouteAssignmentController::class, 'store'])->name('assignments.store');
     Route::delete('/assignments/{assignment}', [RouteAssignmentController::class, 'destroy'])->name('assignments.destroy');
@@ -78,11 +83,14 @@ Route::middleware(['auth', 'role:guardian,driver,monitor'])->group(function () {
 
 Route::middleware(['auth', 'role:administrator,monitor'])->group(function () {
     Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
-    Route::post('/attendance', [AttendanceController::class, 'store'])->name('attendance.store');
     Route::get('/absence-notices', [AbsenceNoticeController::class, 'monitorIndex'])->name('absences.monitor');
     Route::patch('/absence-notices/{absenceNotice}', [AbsenceNoticeController::class, 'resolve'])->name('absences.resolve');
     Route::get('/developments', [DevelopmentController::class, 'index'])->name('developments.index');
     Route::post('/developments', [DevelopmentController::class, 'store'])->name('developments.store');
+});
+
+Route::middleware(['auth', 'role:monitor'])->group(function () {
+    Route::post('/attendance', [AttendanceController::class, 'store'])->name('attendance.store');
 });
 
 Route::middleware(['auth', 'role:driver'])->group(function () {

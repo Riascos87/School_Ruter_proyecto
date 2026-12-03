@@ -34,7 +34,7 @@ class StudentController extends Controller
             'document_type' => ['required', 'in:cc,ti,ce,pasaporte,rc'],
             'document' => ['required', 'digits_between:6,10', 'unique:users,document'],
             'address' => ['required', 'string', 'max:250'],
-            'age' => ['required', 'integer', 'between:5,75'],
+            'age' => ['required', 'integer', 'between:5,18'],
             'phone' => ['required', 'digits:10'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
